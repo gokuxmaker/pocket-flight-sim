@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pocket Flight Sim</title>
+  <script
+    type="module"
+    src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"
+  ></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #f4f8ff;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      background: linear-gradient(
+        180deg,
+        #1a5fb4 0%,
+        #3584e4 32%,
+        #8fd3ff 56%,
+        #ffe0a3 61%,
+        #6eb552 63%,
+        #498c3f 78%,
+        #2c5f2f 100%
+      );
+    }
+
+    /* Sun glow on horizon */
+    .sun {
+      position: fixed;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fffbe0 0%, #ffe066 45%, rgba(255, 210, 90, 0) 75%);
+      top: 46%;
+      right: 18%;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    /* Soft drifting clouds */
+    .cloud {
+      position: fixed;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 6px;
+      box-shadow: 0 6px 0 rgba(200, 224, 245, 0.55);
+      pointer-events: none;
+      animation: drift linear infinite;
+    }
+    .cloud::before, .cloud::after {
+      content: "";
+      position: absolute;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 6px;
+    }
+    .cloud.c1 { width: 120px; height: 22px; top: 14%; left: -140px; animation-duration: 38s; }
+    .cloud.c1::before { width: 56px; height: 18px; top: -12px; left: 18px; }
+    .cloud.c1::after  { width: 42px; height: 14px; top: -8px; left: 60px; }
+
+    .cloud.c2 { width: 92px; height: 18px; top: 27%; left: -110px; animation-duration: 50s; animation-delay: -18s; opacity: 0.78; }
+    .cloud.c2::before { width: 44px; height: 14px; top: -10px; left: 22px; }
+
+    .cloud.c3 { width: 150px; height: 26px; top: 20%; left: -170px; animation-duration: 62s; animation-delay: -32s; opacity: 0.65; }
+    .cloud.c3::before { width: 68px; height: 20px; top: -14px; left: 30px; }
+    .cloud.c3::after  { width: 48px; height: 15px; top: -9px; left: 82px; }
+
+    @keyframes drift {
+      from { transform: translateX(0); }
+      to   { transform: translateX(calc(100vw + 240px)); }
+    }
+
+    /* Distant blocky mountain ridges */
+    .mountains {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: 49%;
+      height: 15%;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+    .mountains svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Subtle moving ground grid lines for speed feel */
+    .terrain-grid {
+      position: fixed;
+      left: -20%;
+      right: -20%;
+      top: 62%;
+      bottom: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.10) 1px, transparent 1px);
+      background-size: 64px 28px;
+      transform: perspective(260px) rotateX(62deg);
+      transform-origin: top center;
+      animation: flyForward 1.6s linear infinite;
+    }
+    @keyframes flyForward {
+      from { background-position: 0 0; }
+      to   { background-position: 0 28px; }
+    }
+
+    /* Gliding fighter jet silhouette */
+    .jet-wrap {
+      position: fixed;
+      top: 38%;
+      left: -90px;
+      pointer-events: none;
+      animation: flyJet 14s linear infinite;
+      filter: drop-shadow(0 12px 10px rgba(0, 0, 0, 0.2));
+    }
+    @keyframes flyJet {
+      0%   { transform: translate(0, 0) scale(0.95); }
+      50%  { transform: translate(calc(55vw), -18px) scale(1.05); }
+      100% { transform: translate(calc(115vw), 8px) scale(0.9); }
+    }
+
+    /* Main Flasher Card */
+    .card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 390px;
+      background: rgba(11, 18, 30, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(56, 232, 132, 0.55);
+      border-radius: 18px;
+      padding: 36px 28px 30px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .badge {
+      display: inline-block;
+      margin-bottom: 12px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(56, 232, 132, 0.16);
+      border: 1px solid rgba(56, 232, 132, 0.45);
+      color: #6ef7a4;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.9rem;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    p {
+      margin: 0 0 26px;
+      color: #c7d6eb;
+      font-size: 0.94rem;
+    }
+
+    esp-web-install-button {
+      display: inline-block;
+      margin-bottom: 16px;
+    }
+
+    button[slot="activate"] {
+      background: linear-gradient(135deg, #22e573 0%, #0abf53 100%);
+      color: #062112;
+      border: none;
+      border-radius: 11px;
+      padding: 13px 40px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(18, 214, 100, 0.35);
+      transition: transform 0.12s, box-shadow 0.12s, filter 0.12s;
+    }
+    button[slot="activate"]:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 10px 28px rgba(18, 214, 100, 0.48);
+    }
+    button[slot="activate"]:active {
+      transform: scale(0.97);
+    }
+
+    .download {
+      display: inline-block;
+      color: #ffd56b;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .download:hover {
+      text-decoration: underline;
+    }
+
+    .note {
+      margin: 22px 0 0;
+      font-size: 0.78rem;
+      color: #93a7c2;
+    }
+  </style>
+</head>
+<body>
+  <div class="sun"></div>
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div class="cloud c3"></div>
+
+  <div class="mountains" aria-hidden="true">
+    <svg viewBox="0 0 1200 180" preserveAspectRatio="none">
+      <polygon points="0,180 120,70 260,180" fill="#4f6d82" />
+      <polygon points="180,180 340,42 500,180" fill="#5e7f96" />
+      <polygon points="315,72 340,42 365,72" fill="#edf4ff" />
+      <polygon points="440,180 620,66 790,180" fill="#4a6578" />
+      <polygon points="710,180 900,34 1090,180" fill="#5c7d93" />
+      <polygon points="870,68 900,34 930,68" fill="#edf4ff" />
+      <polygon points="990,180 1120,76 1200,145 1200,180" fill="#476174" />
+    </svg>
+  </div>
+
+  <div class="terrain-grid"></div>
+
+  <div class="jet-wrap" aria-hidden="true">
+    <svg width="68" height="28" viewBox="0 0 68 28">
+      <polygon points="68,14 48,10 20,11 4,13 4,15 20,17 48,18" fill="#1e293b" />
+      <polygon points="38,12 18,2 14,3 24,13" fill="#334155" />
+      <polygon points="38,16 18,26 14,25 24,15" fill="#0f172a" />
+      <polygon points="12,12 4,5 2,6 6,13" fill="#334155" />
+      <polygon points="50,11 41,9 36,11" fill="#38bdf8" />
+      <polygon points="4,13 -8,14 4,15" fill="#fb923c" />
+    </svg>
+  </div>
+
+  <main class="card">
+    <div class="badge">Web Installer</div>
+    <h1>Pocket Flight Sim</h1>
+    <p>Connect your device via USB and click Flash.</p>
+
+    <esp-web-install-button manifest="manifest.json">
+      <button slot="activate">Flash</button>
+    </esp-web-install-button>
+
+    <div>
+      <a class="download" href="firmware/pocket-flight-sim.bin" download="pocket-flight-sim.bin">
+        Download .bin
+      </a>
+    </div>
+
+    <p class="note">Use Chrome or Edge on desktop.</p>
+  </main>
+</body>
+</html>
