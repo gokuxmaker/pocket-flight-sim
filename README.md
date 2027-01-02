@@ -4,12 +4,14 @@ Pocket flight simulator for **Seeed Studio XIAO ESP32-S3 Plus** (1.47" touch IPS
 
 | | | |
 |:-:|:-:|:-:|
-| ![Flying into the skyscraper city](media/city.gif) | ![Carving through the red canyon](media/canyon.gif) | ![Soaring over green hills and clouds](media/mountains.gif) |
-| Flying into the city | Carving through the canyon | Over hills and clouds |
-| ![City skyline with F-22](media/city-night.gif) | ![Selecting the F-22 stealth fighter](media/plane-f22.gif) | ![Selecting the Racer](media/plane-racer.gif) |
-| City skyline swoop | Choosing the F-22 | Choosing the Racer |
-| ![Map thumbnail selector](media/map-select.gif) | ![Quick Menu UI](media/quick-menu.gif) | ![Low pass over green valleys](media/hills.gif) |
-| Map thumbnail selector | In-flight Quick Menu | Low pass over valleys |
+| ![City day](media/city.gif) | ![City night](media/city-night.gif) | ![Canyon sunset](media/canyon.gif) |
+| City (day) | City at night under the moon | Sandstone canyon at sunset |
+| ![Mountains](media/mountains.gif) | ![Desert](media/desert.gif) | ![Coast](media/coast.gif) |
+| Snowy mountains | Desert dunes & oasis | Coastline at sunset |
+| ![F-22 select](media/plane-f22.gif) | ![Racer select](media/plane-racer.gif) | ![Cub select](media/plane-cub.gif) |
+| Choosing the F-22 | Choosing the Racer | Choosing the Cub |
+
+![Map thumbnail selector](media/map-select.gif)
 
 ## Web Flasher
 Flash straight from your browser (Chrome or Edge) via USB:  
